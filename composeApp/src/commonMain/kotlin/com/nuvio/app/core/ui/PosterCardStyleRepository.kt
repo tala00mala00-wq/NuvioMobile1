@@ -10,15 +10,15 @@ import kotlinx.serialization.json.Json
 
 internal const val DefaultPosterCardWidthDp = 126
 internal const val DefaultPosterCardHeightDp = 189
-internal const val DefaultPosterCardCornerRadiusDp = 12
+internal const val DefaultPosterCardCornerRadiusDp = 8
 
 @Serializable
 private data class StoredPosterCardStylePreferences(
     val widthDp: Int = DefaultPosterCardWidthDp,
     val heightDp: Int = DefaultPosterCardHeightDp,
     val cornerRadiusDp: Int = DefaultPosterCardCornerRadiusDp,
-    val catalogLandscapeModeEnabled: Boolean = false,
-    val hideLabelsEnabled: Boolean = false,
+    val catalogLandscapeModeEnabled: Boolean = true,
+    val hideLabelsEnabled: Boolean = true,
     val alwaysShowLandscapeClearlogo: Boolean = false,
 )
 
@@ -26,8 +26,8 @@ data class PosterCardStyleUiState(
     val widthDp: Int = DefaultPosterCardWidthDp,
     val heightDp: Int = DefaultPosterCardHeightDp,
     val cornerRadiusDp: Int = DefaultPosterCardCornerRadiusDp,
-    val catalogLandscapeModeEnabled: Boolean = false,
-    val hideLabelsEnabled: Boolean = false,
+    val catalogLandscapeModeEnabled: Boolean = true,
+    val hideLabelsEnabled: Boolean = true,
     val alwaysShowLandscapeClearlogo: Boolean = false,
 )
 

@@ -288,8 +288,8 @@ private fun NuvioShelfSectionHeader(
         ) {
             Text(
                 text = title,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                 color = tokens.colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -325,7 +325,7 @@ private fun NuvioViewAllPill(
         modifier = modifier
             .size(actionSize)
             .background(
-                color = tokens.colors.surface,
+                color = androidx.compose.ui.graphics.Color.Transparent,
                 shape = RoundedCornerShape(NuvioTokens.Radius.xl),
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),

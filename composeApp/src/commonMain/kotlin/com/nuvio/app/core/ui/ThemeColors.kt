@@ -168,9 +168,9 @@ object ThemeColors {
         onSecondaryVariant = Color(0xFF111111),
         focusRing = Color(0xFFFFFFFF),
         focusBackground = Color(0xFF303030),
-        background = Color(0xFF0D0D0D),
-        backgroundElevated = Color(0xFF1A1A1A),
-        backgroundCard = Color(0xFF222222),
+        background = Color(0xFF000000),
+        backgroundElevated = Color(0xFF1C1C1E),
+        backgroundCard = Color(0xFF2C2C2E),
     )
 
     fun getColorPalette(
