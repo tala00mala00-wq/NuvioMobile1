@@ -1,12 +1,17 @@
 package com.nuvio.app.features.home.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.stopScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,7 +64,6 @@ import com.nuvio.app.core.ui.focusedAlignment
 import com.nuvio.app.core.ui.rememberBackdropFocusState
 import com.nuvio.app.core.ui.revealAlpha
 import com.nuvio.app.core.ui.heroStretchHeight
-import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.heroStretchZoom
 import com.nuvio.app.core.ui.centeredVerticalBarPadding
@@ -73,16 +77,16 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
-private const val HERO_BACKGROUND_PARALLAX = 0.055f
-private const val HERO_BACKGROUND_SCALE = 1.14f
-private const val HERO_CONTENT_PARALLAX = 0.18f
+private const val HERO_BACKGROUND_PARALLAX = 0.06f
+private const val HERO_BACKGROUND_SCALE = 1.15f
+private const val HERO_CONTENT_PARALLAX = 0.16f
 private const val HERO_SCROLL_PARALLAX = 0.3f
 private const val HERO_SCROLL_DOWN_SCALE_MULTIPLIER = 0.0001f
 private const val HERO_SCROLL_UP_SCALE_MULTIPLIER = 0.002f
 private const val HERO_SCROLL_MAX_SCALE = 1.3f
 private const val HERO_SWIPE_THRESHOLD_FRACTION = 0.16f
 private const val HERO_SWIPE_VELOCITY_THRESHOLD = 300f
-private const val HERO_AUTO_SCROLL_INTERVAL_MS = 8_000L
+private const val HERO_AUTO_SCROLL_INTERVAL_MS = 7_500L
 private const val MOBILE_HERO_VIEWPORT_RATIO = 0.82f
 private const val MOBILE_HERO_MIN_HEIGHT_DP = 360f
 private const val MOBILE_HERO_MAX_HEIGHT_DP = 760f
@@ -258,10 +262,10 @@ fun HomeHeroSection(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.02f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.12f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.34f),
-                                    MaterialTheme.colorScheme.background.copy(alpha = 0.78f),
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.04f),
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.16f),
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
+                                    MaterialTheme.colorScheme.background.copy(alpha = 0.88f),
                                 ),
                             ),
                         ),
@@ -294,11 +298,11 @@ fun HomeHeroSection(
                             },
                         )
                         .padding(vertical = layout.contentVerticalPadding),
-                    horizontalAlignment = if (layout.isTablet) Alignment.Start else Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.Start,
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(layout.contentWidthFraction)
+                            .fillMaxWidth(if (layout.isTablet) layout.contentWidthFraction else 0.92f)
                             .widthIn(max = layout.contentMaxWidth),
                         contentAlignment = Alignment.BottomStart,
                     ) {
@@ -324,27 +328,47 @@ fun HomeHeroSection(
                     }
 
                     if (!layout.isTablet) {
+                        val ctaInteraction = remember { MutableInteractionSource() }
+                        val isCtaPressed by ctaInteraction.collectIsPressedAsState()
+                        val ctaScale by animateFloatAsState(
+                            targetValue = if (isCtaPressed) 0.96f else 1f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                            label = "AppleTvHeroCtaScale",
+                        )
+
                         Spacer(modifier = Modifier.height(14.dp))
                         Surface(
                             modifier = Modifier
-                                .clickable(enabled = onItemClick != null) {
+                                .graphicsLayer {
+                                    scaleX = ctaScale
+                                    scaleY = ctaScale
+                                }
+                                .clickable(
+                                    interactionSource = ctaInteraction,
+                                    indication = null,
+                                    enabled = onItemClick != null,
+                                ) {
                                     onItemClick?.invoke(currentItem)
                                 },
                             color = MaterialTheme.colorScheme.onBackground,
                             contentColor = MaterialTheme.colorScheme.background,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(999.dp),
                         ) {
                             Text(
                                 text = stringResource(Res.string.home_view_details),
-                                modifier = Modifier.fillMaxWidth(0.72f).padding(vertical = 14.dp), textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
                             )
                         }
                     }
 
                     if (items.size > 1) {
-                        Spacer(modifier = Modifier.height(if (layout.isTablet) 14.dp else 12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -440,7 +464,7 @@ private fun HeroContentBlock(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        horizontalAlignment = if (layout.isTablet) Alignment.Start else Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
     ) {
         if (logoUrl != null && !logoLoadError) {
             AsyncImage(
@@ -452,7 +476,7 @@ private fun HeroContentBlock(
                     .clickable(enabled = onItemClick != null) {
                         onItemClick?.invoke(item)
                     },
-                alignment = if (layout.isTablet) Alignment.CenterStart else Alignment.Center,
+                alignment = Alignment.CenterStart,
                 contentScale = ContentScale.Fit,
                 onError = { logoLoadError = true },
             )
@@ -464,14 +488,10 @@ private fun HeroContentBlock(
                     .clickable(enabled = onItemClick != null) {
                         onItemClick?.invoke(item)
                     },
-                style = if (layout.isTablet) {
-                    MaterialTheme.typography.displaySmall
-                } else {
-                    MaterialTheme.typography.displaySmall
-                },
+                style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Black,
-                textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
+                textAlign = TextAlign.Start,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
